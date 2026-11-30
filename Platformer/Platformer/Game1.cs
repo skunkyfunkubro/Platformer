@@ -25,6 +25,15 @@ public class Game1 : Game
     "EditedLevel"
     );
 
+    enum gameState
+    {
+        mainMenu,
+        editorState,
+        playingState
+    }
+
+    gameState currentGamestate;
+
     public Game1()
     {
         _graphics = new GraphicsDeviceManager(this);
@@ -54,6 +63,8 @@ public class Game1 : Game
             levelEditor.LoadFile("EditedLevel.json");
         }
 
+        currentGamestate = gameState.mainMenu;
+
         // TODO: use this.Content to load your game content here
     }
 
@@ -66,23 +77,41 @@ public class Game1 : Game
 
         KeyboardState keyboard = Keyboard.GetState();
 
-        levelEditor.PlaceTile(Mouse.GetState(), keyboard);
-
-        bool controlDown = keyboard.IsKeyDown(Keys.LeftControl) || keyboard.IsKeyDown(Keys.RightControl);
-
-        if (controlDown && keyboard.IsKeyDown(Keys.S) && !previousKeyboardState.IsKeyDown(Keys.S))
+        if (keyboard.IsKeyDown(Keys.Enter))
         {
-            levelEditor.SaveFile("EditedLevel.json");
+            currentGamestate = gameState.playingState;
         }
 
-        if (controlDown && keyboard.IsKeyDown(Keys.O) && !previousKeyboardState.IsKeyDown(Keys.O))
+        if(currentGamestate == gameState.playingState)
         {
-            if (File.Exists("EditedLevel"))
+            levelEditor.LoadFile("Level1.json");
+
+            if (keyboard.IsKeyDown(Keys.E))
             {
-              levelEditor.LoadFile("EditedLevel.json");  
-            } 
+                currentGamestate = gameState.editorState;
+            }
         }
 
+        if(currentGamestate == gameState.editorState)
+        {
+            
+            levelEditor.PlaceTile(Mouse.GetState(), keyboard);
+
+            bool controlDown = keyboard.IsKeyDown(Keys.LeftControl) || keyboard.IsKeyDown(Keys.RightControl);
+
+            if (controlDown && keyboard.IsKeyDown(Keys.S) && !previousKeyboardState.IsKeyDown(Keys.S))
+            {
+                levelEditor.SaveFile("EditedLevel.json");
+            }
+
+            if (controlDown && keyboard.IsKeyDown(Keys.O) && !previousKeyboardState.IsKeyDown(Keys.O))
+            {
+                if (File.Exists("EditedLevel"))
+                {
+                    levelEditor.LoadFile("EditedLevel.json");  
+                } 
+            }
+        }
         previousKeyboardState = keyboard;
 
         // TODO: Add your update logic here
@@ -96,7 +125,16 @@ public class Game1 : Game
          _spriteBatch.Begin();
 
         // TODO: Add your drawing code here
-        levelEditor.Draw(_spriteBatch);
+        if(currentGamestate == gameState.playingState)
+        {
+            levelEditor.Draw(_spriteBatch);
+        }
+
+        if(currentGamestate == gameState.editorState)
+        {
+            levelEditor.Draw(_spriteBatch);
+        }
+       
 
         _spriteBatch.End();
         base.Draw(gameTime);
