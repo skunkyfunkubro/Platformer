@@ -6,9 +6,19 @@ namespace Platformer;
 
 public class Player : GameObjects
 {
+    CollisionManager collisionManager;
+    
     private bool isMoving;
     private bool attacking;
     private float speed;
+    private float g;
+    private float dt;
+    private float jumpPower;
+
+    public bool rightWall = false;
+    public bool leftWall = false;
+    public bool isGrounded = false;
+    public bool jump = false;
 
     Animation idleAnimation;
     Animation walkingRight;
@@ -27,7 +37,35 @@ public class Player : GameObjects
 
     public Player(Vector2 pos, Texture2D tex, Rectangle rec) : base(pos, tex, rec)
     {
+        jumpPower = 4000;
+    }
+
+    public void Update(GameTime gameTime)
+    {
+        dt = (float)gameTime.ElapsedGameTime.Seconds;
+        KeyboardState keyboardState = Keyboard.GetState();
         
+        isGrounded = false;
+
+        collisionManager.GroundCollision();
+
+        if (!isGrounded)
+        {
+            g = 100;
+            pos.Y += g * dt;
+        }
+        else
+        {
+            g = 0;
+        }
+
+        if (keyboardState.IsKeyDown(Keys.Space) && !jump)
+        {
+            jump = true;
+            isGrounded = false;
+            
+            pos.Y -= jumpPower * dt; //lägg en variabel jumpforce sen (dookie game)
+        }
     }
 
 }

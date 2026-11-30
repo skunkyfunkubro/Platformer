@@ -8,7 +8,7 @@ public class GameObjects
 {
     public Vector2 pos;
     protected Texture2D tex;
-    protected Rectangle rec;
+    public Rectangle rec;
 
     public GameObjects(Vector2 pos, Texture2D tex, Rectangle rec)
     {

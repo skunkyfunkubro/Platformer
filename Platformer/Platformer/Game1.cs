@@ -17,6 +17,7 @@ public class Game1 : Game
     public static int tileSize = 16;
 
     LevelEditor levelEditor;
+    Player player;
 
     private static readonly string Levels = Path.Combine(
     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -90,6 +91,8 @@ public class Game1 : Game
             {
                 currentGamestate = gameState.editorState;
             }
+
+            player.Update(gameTime);
         }
 
         if(currentGamestate == gameState.editorState)

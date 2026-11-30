@@ -17,7 +17,7 @@ public class LevelEditor
     Vector2 pos;
     Texture2D tex;
     Rectangle rec;
-    List<Tile> tileList = new();
+    public List<Tile> tileList = new();
     
     Player player;
 
