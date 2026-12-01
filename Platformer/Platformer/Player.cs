@@ -39,6 +39,14 @@ public class Player : GameObjects
     {
         jumpPower = 4000;
         collisionManager = new CollisionManager(this, levelEditor);
+
+        for(int i = 0; i < 11; i++)
+        {
+            Rectangle[] recArray = new Rectangle[11];
+            recArray[i] = new Rectangle(32, 32 * i, 32, 32);
+
+            idleAnimation = new Animation(Texturemanager.spriteSheetPlayerIdle, recArray);
+        }
     }
 
     public void Update(GameTime gameTime)
@@ -68,7 +76,14 @@ public class Player : GameObjects
             pos.Y -= jumpPower * dt; //lägg en variabel jumpforce sen (dookie game)
         }
 
+        idleAnimation.Play();
+        idleAnimation.Update(gameTime);
 
+    }
+
+    public override void Draw(SpriteBatch spriteBatch)
+    {
+        idleAnimation.Draw(spriteBatch, pos, SpriteEffects.None);
     }
 
 }
