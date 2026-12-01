@@ -93,10 +93,10 @@ public class Game1 : Game
                 currentGamestate = gameState.editorState;
             }
 
-            // if (levelEditor.player != null)
-            // {
-            //     levelEditor.player.Update(gameTime);
-            // }
+            if (levelEditor.player != null)
+            {
+                levelEditor.player.Update(gameTime);
+            }
         }
 
         if(currentGamestate == gameState.editorState)

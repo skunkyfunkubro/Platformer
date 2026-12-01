@@ -37,26 +37,32 @@ public class Player : GameObjects
 
     public Player(Vector2 pos, Texture2D tex, Rectangle rec, LevelEditor levelEditor) : base(pos, tex, rec)
     {
-        jumpPower = 4000;
+        jumpPower = 2000;
+        speed = 200f;
         collisionManager = new CollisionManager(this, levelEditor);
 
-        for(int i = 0; i < 11; i++)
+        Rectangle[] idleArray = new Rectangle[11];
+        for(int i = 0; i < idleArray.Length; i++)
         {
-            Rectangle[] recArray = new Rectangle[11];
-            recArray[i] = new Rectangle(32, 32 * i, 32, 32);
-
-            idleAnimation = new Animation(Texturemanager.spriteSheetPlayerIdle, recArray);
+            idleArray[i] = new Rectangle(32 * i, 0, 32, 32);
         }
+        idleAnimation = new Animation(Texturemanager.spriteSheetPlayerIdle, idleArray);
+
+        rec.X = (int)pos.X;
+        rec.Y = (int)pos.Y;
     }
 
     public void Update(GameTime gameTime)
     {
-        dt = (float)gameTime.ElapsedGameTime.Seconds;
+        dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
         KeyboardState keyboardState = Keyboard.GetState();
         
         isGrounded = false;
+        
+        
 
-        collisionManager.GroundCollision(); // inte fel på denna funktionen
+        rec.X = (int)pos.X;
+        rec.Y = (int)pos.Y;
 
         if (!isGrounded)
         {
@@ -68,12 +74,53 @@ public class Player : GameObjects
             g = 0;
         }
 
-        if (keyboardState.IsKeyDown(Keys.Space) && !jump)
+        collisionManager.GroundCollision(); // inte fel på denna funktionen
+
+        if (keyboardState.IsKeyDown(Keys.Space) && !jump && isGrounded)
         {
             jump = true;
             isGrounded = false;
             
             pos.Y -= jumpPower * dt; //lägg en variabel jumpforce sen (dookie game)
+        }
+
+        if (keyboardState.IsKeyDown(Keys.Space) && rightWall)
+        {
+            isGrounded = false;
+            rightWall = false;
+            
+            jump = false;
+
+            pos.Y -= jumpPower * dt; //lägg en variabel jumpforce sen (dookie game)
+        }
+
+        if (keyboardState.IsKeyDown(Keys.Space) && leftWall) //borde lägga till så den rör sig i x led med velocity men kan inte ändra i luften
+        {
+            isGrounded = false;
+            jump = true;
+            leftWall = false;
+
+            pos.Y -= jumpPower * dt; //lägg en variabel jumpforce sen (dookie game)
+        }
+
+        if (leftWall)
+        {
+            g = 10;
+        }
+
+        if (rightWall)
+        {
+            g = 10;
+        }
+
+        if (keyboardState.IsKeyDown(Keys.A))
+        {
+            pos.X -= speed * dt;
+        }
+
+        if (keyboardState.IsKeyDown(Keys.D))
+        {
+            pos.X += speed * dt;
         }
 
         idleAnimation.Play();
@@ -83,7 +130,7 @@ public class Player : GameObjects
 
     public override void Draw(SpriteBatch spriteBatch)
     {
-        idleAnimation.Draw(spriteBatch, pos, SpriteEffects.None);
+        idleAnimation.Draw(spriteBatch, pos, 0f, Vector2.Zero, SpriteEffects.None);
     }
 
 }
