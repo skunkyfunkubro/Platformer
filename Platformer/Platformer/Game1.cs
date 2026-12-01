@@ -19,12 +19,14 @@ public class Game1 : Game
     LevelEditor levelEditor;
     Player player;
 
-    private static readonly string Levels = Path.Combine(
-    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-    "Level1",
-    "Level2",
-    "EditedLevel"
-    );
+    private static readonly string LevelPath = Path.Combine(AppContext.BaseDirectory, "EditedLevel.json");
+
+    // private static readonly string Levels = Path.Combine(
+    // Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+    // "Level1",
+    // "Level2",
+    // "EditedLevel"
+    // );
 
     enum gameState
     {
@@ -59,9 +61,9 @@ public class Game1 : Game
 
         levelEditor = new LevelEditor(Vector2.Zero, Texturemanager.texGrass, new Rectangle(0, 0, Game1.tileSize, Game1.tileSize));
         
-        if (File.Exists("EditedLevel.json"))
+        if (File.Exists(LevelPath))
         {
-            levelEditor.LoadFile("EditedLevel.json");
+            levelEditor.LoadFile(LevelPath);
         }
 
         currentGamestate = gameState.mainMenu;
@@ -78,21 +80,23 @@ public class Game1 : Game
 
         KeyboardState keyboard = Keyboard.GetState();
 
-        if (keyboard.IsKeyDown(Keys.Enter))
+        if (keyboard.IsKeyDown(Keys.Enter) && !previousKeyboardState.IsKeyDown(Keys.Enter))
         {
             currentGamestate = gameState.playingState;
+            levelEditor.LoadFile(LevelPath);
         }
 
         if(currentGamestate == gameState.playingState)
         {
-            levelEditor.LoadFile("Level1.json");
-
             if (keyboard.IsKeyDown(Keys.E))
             {
                 currentGamestate = gameState.editorState;
             }
 
-            // player.Update(gameTime);
+            // if (levelEditor.player != null)
+            // {
+            //     levelEditor.player.Update(gameTime);
+            // }
         }
 
         if(currentGamestate == gameState.editorState)
@@ -104,14 +108,14 @@ public class Game1 : Game
 
             if (controlDown && keyboard.IsKeyDown(Keys.S) && !previousKeyboardState.IsKeyDown(Keys.S))
             {
-                levelEditor.SaveFile("EditedLevel.json");
+                levelEditor.SaveFile(LevelPath);
             }
 
             if (controlDown && keyboard.IsKeyDown(Keys.O) && !previousKeyboardState.IsKeyDown(Keys.O))
             {
-                if (File.Exists("EditedLevel"))
+                if (File.Exists(LevelPath))
                 {
-                    levelEditor.LoadFile("EditedLevel.json");  
+                    levelEditor.LoadFile(LevelPath);  
                 } 
             }
         }

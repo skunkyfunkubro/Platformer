@@ -19,9 +19,10 @@ public class CollisionManager
 
     public Vector2 shortestVector;
     
-    public CollisionManager()
+    public CollisionManager(Player player, LevelEditor levelEditor)
     {
-        
+        this.player = player;
+        this.levelEditor = levelEditor;
     }
 
     public void GroundCollision()

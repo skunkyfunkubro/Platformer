@@ -35,9 +35,10 @@ public class Player : GameObjects
         swingingLeft
     }
 
-    public Player(Vector2 pos, Texture2D tex, Rectangle rec) : base(pos, tex, rec)
+    public Player(Vector2 pos, Texture2D tex, Rectangle rec, LevelEditor levelEditor) : base(pos, tex, rec)
     {
         jumpPower = 4000;
+        collisionManager = new CollisionManager(this, levelEditor);
     }
 
     public void Update(GameTime gameTime)
@@ -47,7 +48,7 @@ public class Player : GameObjects
         
         isGrounded = false;
 
-        collisionManager.GroundCollision();
+        collisionManager.GroundCollision(); // inte fel på denna funktionen
 
         if (!isGrounded)
         {
@@ -66,6 +67,8 @@ public class Player : GameObjects
             
             pos.Y -= jumpPower * dt; //lägg en variabel jumpforce sen (dookie game)
         }
+
+
     }
 
 }

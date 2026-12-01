@@ -19,7 +19,7 @@ public class LevelEditor
     Rectangle rec;
     public List<Tile> tileList = new();
     
-    Player player;
+    public Player player;
 
     private string tileType;
     private string gameObjectType;
@@ -131,7 +131,7 @@ public class LevelEditor
 
             if(tileType == "Player")
             {
-                player = new Player(position, Texturemanager.spriteSheetPlayerIdle, new Rectangle(0, 0, Game1.tileSize * 2, Game1.tileSize * 2));
+                player = new Player(position, Texturemanager.spriteSheetPlayerIdle, new Rectangle(0, 0, Game1.tileSize * 2, Game1.tileSize * 2), this);
             }
         }
 
@@ -280,7 +280,7 @@ public class LevelEditor
             player = new Player(
                 new Vector2(rectangle.X, rectangle.Y),
                 Texturemanager.spriteSheetPlayerIdle,
-                rectangle);
+                rectangle, this);
         }
     }
 
