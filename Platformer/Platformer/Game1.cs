@@ -92,7 +92,7 @@ public class Game1 : Game
                 currentGamestate = gameState.editorState;
             }
 
-            player.Update(gameTime);
+            // player.Update(gameTime);
         }
 
         if(currentGamestate == gameState.editorState)
