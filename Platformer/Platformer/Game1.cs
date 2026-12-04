@@ -97,6 +97,11 @@ public class Game1 : Game
             {
                 levelEditor.player.Update(gameTime);
             }
+
+            foreach(Enemy enemy in levelEditor.enemyList)
+            {
+                enemy.Update(gameTime);
+            }
         }
 
         if(currentGamestate == gameState.editorState)

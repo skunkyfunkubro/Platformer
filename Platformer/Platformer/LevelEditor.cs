@@ -18,7 +18,9 @@ public class LevelEditor
     Texture2D tex;
     Rectangle rec;
     public List<Tile> tileList = new();
-    
+    public List<Enemy> enemyList = new();
+
+    public Enemy enemy;
     public Player player;
 
     private string tileType;
@@ -67,6 +69,11 @@ public class LevelEditor
         {
             tileType = "Player";
         }
+
+        if (keyboard.IsKeyDown(Keys.D5) && !previousKeyboardState.IsKeyDown(Keys.D4))
+        {
+            tileType = "Enemy";
+        }
     }
     
     public Tile ChooseTilePos(Vector2 position) 
@@ -76,6 +83,19 @@ public class LevelEditor
             if(tile.pos == position)
             {
                 return tile;
+            }
+        }
+
+        return null;
+    }
+
+    public Enemy ChooseEnemyPos(Vector2 position) 
+    {
+        foreach (Enemy enemy in enemyList)
+        {
+            if(enemy.pos == position)
+            {
+                return enemy;
             }
         }
 
@@ -133,6 +153,11 @@ public class LevelEditor
             {
                 player = new Player(position, Texturemanager.spriteSheetPlayerIdle, new Rectangle(0, 0, Game1.tileSize * 2, Game1.tileSize * 2), this);
             }
+
+            if(tileType == "Enemy")
+            {
+                enemyList.Add(new Enemy(position, Texturemanager.spriteSheetEnemy, new Rectangle(0, 0, Game1.tileSize * 2, Game1.tileSize * 2), this));
+            }
         }
 
         if (mouse.RightButton == ButtonState.Pressed && previousMouseState.RightButton == ButtonState.Released)
@@ -146,6 +171,7 @@ public class LevelEditor
             {
                 tileList.RemoveAt(i);
                 player = null;
+                enemyList.RemoveAt(i);
             }
         }
 
@@ -162,6 +188,7 @@ public class LevelEditor
         JArray wallArray = new JArray();
         JArray groundArray = new JArray();
         JArray playerArray = new JArray();
+        JArray enemyArray = new JArray();
 
         foreach (Tile tile in tileList)
         {
@@ -206,6 +233,18 @@ public class LevelEditor
 
         }
 
+        foreach(Enemy enemy in enemyList)
+        {
+            JObject enemyObject = new JObject
+                {
+                    ["positionX"] = (int)enemy.pos.X,
+                    ["positionY"] = (int)enemy.pos.Y,
+                    ["height"] = Game1.tileSize * 2,
+                    ["width"] = Game1.tileSize * 2
+                };
+
+                enemyArray.Add(enemyObject);
+        }
         
         if(player != null)
         {
@@ -226,7 +265,8 @@ public class LevelEditor
             ["GrassTiles"] = grassArray,
             ["WallTiles"] = wallArray,
             ["GroundTiles"] = groundArray,
-            ["Player"] = playerArray
+            ["Player"] = playerArray,
+            ["Enemy"] = enemyArray
         };
 
         
@@ -245,11 +285,21 @@ public class LevelEditor
                 return;
             }
         }
+
+        for(int i = enemyList.Count - 1; i >= 0; i--)
+        {
+            if(enemyList[i].pos == position)
+            {
+                enemyList.RemoveAt(i);
+                return;
+            }
+        }
     }
 
     public void LoadFile(string fileName)
     {
         tileList.Clear();
+        enemyList.Clear();
 
         foreach (Rectangle rectangle in JsonParser.GetRectangleList(fileName, "GrassTiles"))
         {
@@ -282,6 +332,14 @@ public class LevelEditor
                 Texturemanager.spriteSheetPlayerIdle,
                 rectangle, this);
         }
+
+        foreach (Rectangle rectangle in JsonParser.GetRectangleList(fileName, "Enemy"))
+        {
+            enemyList.Add(new Enemy(
+                new Vector2(rectangle.X, rectangle.Y),
+                Texturemanager.spriteSheetEnemy,
+                rectangle, this));
+        }
     }
 
     public void Draw(SpriteBatch spriteBatch)
@@ -289,6 +347,11 @@ public class LevelEditor
         foreach(Tile tile in tileList)
         {
             tile.Draw(spriteBatch);
+        }
+
+        foreach(Enemy enemy in enemyList)
+        {
+            enemy.Draw(spriteBatch);
         }
 
         if(player != null)

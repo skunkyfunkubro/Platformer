@@ -19,6 +19,7 @@ public static class Texturemanager
     public static Texture2D texGrass;
     public static Texture2D texWall;
     public static Texture2D texGround;
+    public static Texture2D spriteSheetEnemy;
     
     
     public static void LoadTextures(ContentManager content)
@@ -32,5 +33,6 @@ public static class Texturemanager
         texGrass = content.Load<Texture2D>("grass");
         texWall = content.Load<Texture2D>("wall");
         texGround = content.Load<Texture2D>("ground");
+        spriteSheetEnemy = content.Load<Texture2D>("Enemy");
     }
 }

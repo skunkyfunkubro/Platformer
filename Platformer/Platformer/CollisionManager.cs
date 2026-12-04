@@ -43,42 +43,54 @@ public class CollisionManager
 
                 Vector2 l = new Vector2(tile.rec.Left - player.rec.Right, 0);
 
-                // player.isGrounded = false;
                 
-                if (u.Length() < d.Length() && u.Length() < r.Length() && u.Length() < l.Length())
-                {
-                    shortestVector = u;
-                    player.isGrounded = true;
-                    player.jump = false;
-                    levelEditor.player.pos.Y += u.Y;
-                    player.rightWall = false;
+                
+                    if (u.Length() < d.Length() && u.Length() < r.Length() && u.Length() < l.Length())
+                    {
+                        shortestVector = u;
+                        player.isGrounded = true;
+                        player.jump = false;
+                        levelEditor.player.pos.Y += u.Y;
+                        player.rightWall = false;
+                        player.leftWall = false;
+                    }
+                    else if (d.Length() < r.Length() && d.Length() < l.Length())
+                    {
+                        shortestVector = d;
+                        levelEditor.player.pos.Y += d.Y;
+                        player.rightWall = false;
+                        player.leftWall = false;
+                    }
+                    else if (l.Length() < r.Length())
+                    {
+                        shortestVector = l;
+                        levelEditor.player.pos.X += l.X;
+                        player.leftWall = true;
+                        player.rightWall = false;
+                    }
+                    else
+                    {
+                    shortestVector = r;
+                    levelEditor.player.pos.X += u.X;
+                    player.rightWall = true;
                     player.leftWall = false;
-                }
-                else if (d.Length() < r.Length() && d.Length() < l.Length())
-                {
-                    shortestVector = d;
-                    levelEditor.player.pos.Y += d.Y;
-                    player.rightWall = false;
-                    player.leftWall = false;
-                }
-                else if (l.Length() < r.Length())
-                {
-                    shortestVector = l;
-                    levelEditor.player.pos.X += l.X;
-                    player.leftWall = true;
-                    player.rightWall = false;
-                }
-                else
-                {
-                shortestVector = r;
-                levelEditor.player.pos.X += u.X;
-                player.rightWall = true;
-                player.leftWall = false;
-                }
+                    }
 
                 player.rec.X = (int)player.pos.X;
                 player.rec.Y = (int)player.pos.Y;
+                }
 
+            
+        }
+    }
+
+    public void EnemyCollision()
+    {
+        foreach(Enemy enemy in levelEditor.enemyList)
+        {
+            if (enemy.rec.Intersects(levelEditor.player.rec))
+            {
+                player.LooseLives();
             }
         }
     }

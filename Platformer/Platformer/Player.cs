@@ -8,21 +8,23 @@ public class Player : GameObjects
 {
     CollisionManager collisionManager;
     
-    private bool isMoving;
-    private bool attacking;
+    // private bool isMoving;
+    // private bool attacking;
     private float speed;
     private float g;
     private float dt;
     private float jumpPower;
+    // private bool doubleJump = true;
 
     public bool rightWall = false;
     public bool leftWall = false;
     public bool isGrounded = false;
     public bool jump = false;
+    public int lives;
 
     Animation idleAnimation;
-    Animation walkingRight;
-    Animation walkingLeft;
+    Animation jumpAnimation;
+    Animation currentAnimation;
     Animation swingingRight;
     Animation swingingLeft;
 
@@ -37,7 +39,7 @@ public class Player : GameObjects
 
     public Player(Vector2 pos, Texture2D tex, Rectangle rec, LevelEditor levelEditor) : base(pos, tex, rec)
     {
-        jumpPower = 2000;
+        jumpPower = 3000;
         speed = 200f;
         collisionManager = new CollisionManager(this, levelEditor);
 
@@ -48,18 +50,35 @@ public class Player : GameObjects
         }
         idleAnimation = new Animation(Texturemanager.spriteSheetPlayerIdle, idleArray);
 
+        Rectangle[] jumpArray = new Rectangle[6];
+        for(int i = 0; i < jumpArray.Length; i++)
+        {
+            jumpArray[i] = new Rectangle(32 * i, 0, 32, 32);
+        }
+        jumpAnimation = new Animation(Texturemanager.spriteSheetDoubleJump, jumpArray);
+
         rec.X = (int)pos.X;
         rec.Y = (int)pos.Y;
+
+        currentAnimation = idleAnimation;
+
+        lives = 3;
+    }
+
+    public void LooseLives()
+    {
+        lives --;
     }
 
     public void Update(GameTime gameTime)
     {
         dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
+
         KeyboardState keyboardState = Keyboard.GetState();
         
         isGrounded = false;
         
-        
+        currentAnimation = idleAnimation;
 
         rec.X = (int)pos.X;
         rec.Y = (int)pos.Y;
@@ -72,6 +91,7 @@ public class Player : GameObjects
         else
         {
             g = 0;
+            jump = false;
         }
 
         collisionManager.GroundCollision(); // inte fel på denna funktionen
@@ -84,34 +104,54 @@ public class Player : GameObjects
             pos.Y -= jumpPower * dt; //lägg en variabel jumpforce sen (dookie game)
         }
 
-        if (keyboardState.IsKeyDown(Keys.Space) && rightWall)
+        if (jump)
         {
-            isGrounded = false;
-            rightWall = false;
-            
-            jump = false;
-
-            pos.Y -= jumpPower * dt; //lägg en variabel jumpforce sen (dookie game)
+            currentAnimation = jumpAnimation;
+        }
+        else
+        {
+            currentAnimation = idleAnimation;
         }
 
-        if (keyboardState.IsKeyDown(Keys.Space) && leftWall) //borde lägga till så den rör sig i x led med velocity men kan inte ändra i luften
-        {
-            isGrounded = false;
-            jump = true;
-            leftWall = false;
+        // if(keyboardState.IsKeyDown(Keys.Space) && !doubleJump)
+        // {
+        //     pos.Y -= jumpPower * dt;
+        //     doubleJump = true;
+        // }
 
-            pos.Y -= jumpPower * dt; //lägg en variabel jumpforce sen (dookie game)
-        }
+        // if (keyboardState.IsKeyDown(Keys.Space) && rightWall)
+        // {
+        //     isGrounded = false;
+        //     rightWall = false;
 
-        if (leftWall)
-        {
-            g = 10;
-        }
+        //     jump = false;
 
-        if (rightWall)
-        {
-            g = 10;
-        }
+        //     pos.Y -= jumpPower * dt; //lägg en variabel jumpforce sen (dookie game)
+        // }
+
+        // if (keyboardState.IsKeyDown(Keys.Space) && leftWall) //borde lägga till så den rör sig i x led med velocity men kan inte ändra i luften
+        // {
+        //     isGrounded = false;
+        //     jump = true;
+        //     leftWall = false;
+
+        //     pos.Y -= jumpPower * dt; //lägg en variabel jumpforce sen (dookie game)
+        // }
+
+        // if (leftWall)
+        // {
+        //     g = 10;
+        // }
+
+        // if (rightWall)
+        // {
+        //     g = 10;
+        // }
+
+        // if (jump)
+        // {
+        //     tex = Texturemanager.spriteSheetJump;
+        // }
 
         if (keyboardState.IsKeyDown(Keys.A))
         {
@@ -123,14 +163,21 @@ public class Player : GameObjects
             pos.X += speed * dt;
         }
 
-        idleAnimation.Play();
-        idleAnimation.Update(gameTime);
+        currentAnimation.Play();
+        currentAnimation.Update(gameTime);
 
     }
 
     public override void Draw(SpriteBatch spriteBatch)
     {
-        idleAnimation.Draw(spriteBatch, pos, 0f, Vector2.Zero, SpriteEffects.None);
+        // if (jump)
+        // {
+        //     spriteBatch.Draw(tex, pos, Color.White);
+        // }
+        
+           currentAnimation.Draw(spriteBatch, pos, 0f, Vector2.Zero, SpriteEffects.None); 
+        
+        
     }
 
 }
